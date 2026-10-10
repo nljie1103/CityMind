@@ -1,0 +1,16 @@
+CityMind v1.2 - Windows startup fix
+
+1. Extract this ZIP completely to a folder (for example D:\AI\CityMind_Project9).
+2. Double-click Start_CityMind.cmd; no python_path.txt is required.
+3. The launcher first checks your known working Python virtual environment:
+   C:\Users\jack\Desktop\niit\[deep-learning folder]\.venv\Scripts\python.exe
+4. It verifies torch and transformers BEFORE starting the web server.
+5. It installs missing web packages only into the selected Python, via official PyPI.
+6. If port 8765 is occupied by a previously opened CityMind, close the old window first.
+7. A startup log appears at citymind-startup.log.
+
+If your Jupyter Notebook environment moves, create python_path.txt in this folder
+with the updated full path; UTF-8 BOM is now handled automatically.
+
+To preserve your existing chats/settings/modified knowledge entries, use the
+LAUNCHER PATCH instead of replacing the whole project.

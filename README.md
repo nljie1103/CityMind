@@ -115,3 +115,8 @@ cmd /k "启动智慧城市客服.bat"
 
 当前只完成静态检查与模拟测试，需你在已有的 Python 3.14 + PyTorch 2.14.1 + Transformers 5.19.0
 环境中做一次 Qwen 真实推理验证。
+
+
+## Windows v1.2 auto-detect launcher
+
+Run `Start_CityMind.cmd` from the extracted project root. It automatically prefers the known Jupyter notebook virtual environment in the user Desktop/niit deep-learning folder, verifies both `torch` and `transformers`, and logs startup to `citymind-startup.log`. A `python_path.txt` is optional and UTF-8 BOM is supported. A new server is not started if port 8765 is in use. If you have edited `data/` use the 2-file launcher patch rather than replacing the entire project.

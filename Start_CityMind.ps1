@@ -1,5 +1,5 @@
-# CityMind v1.2 Windows launcher. ASCII-only for Windows PowerShell 5.1.
-# No python_path.txt is required on the target machine.
+# CityMind v1.3 Windows launcher. ASCII-only for Windows PowerShell 5.1.
+# Avoid nested quoted strings in python -c; PowerShell 5.1 may remove quotes.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $logPath = Join-Path $root 'citymind-startup.log'
@@ -13,7 +13,7 @@ try {
         Write-Host '[WARN] Could not create startup log; console output is still available.'
     }
     Write-Host '========================================================'
-    Write-Host '        CITYMIND PROJECT 9 - LAUNCHER v1.2'
+    Write-Host '        CITYMIND PROJECT 9 - LAUNCHER v1.3'
     Write-Host '========================================================'
     Write-Host 'Web UI: http://127.0.0.1:8765'
     Write-Host ('Project: ' + $root)
@@ -71,9 +71,10 @@ try {
         try {
             $candidateArgs = @($entry.Args)
             $candidatePython = $entry.Path
-            & $candidatePython @candidateArgs -c 'import sys, torch, transformers; print("[OK]", sys.executable, "torch", torch.__version__, "transformers", transformers.__version__)'
+            & $candidatePython @candidateArgs -c 'import torch,transformers'
             if ($LASTEXITCODE -eq 0) {
                 $selected = $entry
+                Write-Host '[OK] Qwen dependencies successfully imported.'
                 break
             }
         } catch {
@@ -91,19 +92,21 @@ try {
 
     Write-Host ''
     Write-Host '[2/4] Checking web dependencies...'
-    & $python @pythonArgs -c 'import fastapi, uvicorn; print("[OK] fastapi", fastapi.__version__, "uvicorn", uvicorn.__version__)'
+    & $python @pythonArgs -c 'import fastapi,uvicorn'
+    if ($LASTEXITCODE -eq 0) { Write-Host '[OK] Web dependencies successfully imported.' }
     if ($LASTEXITCODE -ne 0) {
         Write-Host '[INFO] Installing FastAPI and Uvicorn from OFFICIAL PyPI into SELECTED environment...'
         & $python @pythonArgs -m pip install --index-url 'https://pypi.org/simple' -r (Join-Path $root 'requirements-web.txt')
         if ($LASTEXITCODE -ne 0) { throw 'Web dependency installation failed; check network / pip output above.' }
-        & $python @pythonArgs -c 'import fastapi, uvicorn; print("[OK] fastapi + uvicorn")'
+        & $python @pythonArgs -c 'import fastapi,uvicorn'
         if ($LASTEXITCODE -ne 0) { throw 'Web dependencies still cannot be imported.' }
     }
 
     Write-Host ''
     Write-Host '[3/4] Checking backend and port...'
-    & $python @pythonArgs -c 'from app import app; print("[OK] CityMind backend imported")'
+    & $python @pythonArgs -c 'from app import app'
     if ($LASTEXITCODE -ne 0) { throw 'Backend import failed. See Python error above.' }
+    Write-Host '[OK] Backend imported successfully.'
     $client = New-Object System.Net.Sockets.TcpClient
     $portUsed = $false
     try {

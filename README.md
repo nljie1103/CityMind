@@ -120,3 +120,8 @@ cmd /k "启动智慧城市客服.bat"
 ## Windows v1.2 auto-detect launcher
 
 Run `Start_CityMind.cmd` from the extracted project root. It automatically prefers the known Jupyter notebook virtual environment in the user Desktop/niit deep-learning folder, verifies both `torch` and `transformers`, and logs startup to `citymind-startup.log`. A `python_path.txt` is optional and UTF-8 BOM is supported. A new server is not started if port 8765 is in use. If you have edited `data/` use the 2-file launcher patch rather than replacing the entire project.
+
+
+## v1.3 fix
+
+This version fixes Windows PowerShell 5.1 losing nested quotes in Python `-c` checks. The launcher selects the existing `\Desktop\niit\深度学习\.venv\Scripts\python.exe` if it can import torch and transformers. To update an existing v1.2 project, overwrite `Start_CityMind.ps1` only; no model reinstall is required.

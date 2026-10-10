@@ -6,7 +6,7 @@ const icon=(name,cls='')=>`<svg class="ico ${cls}"><use href="#i-${name}"></use>
 const escapeHTML=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate=(t)=>new Intl.DateTimeFormat('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t));
 const storeKey='citymind_project9_v1';
-const defaults={model_id:'Qwen/Qwen2.5-0.5B-Instruct',temperature:.3,top_p:.85,top_k:50,max_new_tokens:200,use_knowledge:true,context_limit:3,system_prompt:''};
+const defaults={model_id:'Qwen/Qwen2.5-0.5B-Instruct',temperature:.3,top_p:.85,top_k:50,max_new_tokens:256,use_knowledge:true,context_limit:3,system_prompt:''};
 const state={view:'chat',health:null,knowledge:[],categories:[],settings:{...defaults},sessions:[],activeId:null,knowledgeFilter:'',knowledgeSearch:'',page:1,pageSize:9,busy:false,abort:null,mode:'ai',labBusy:false,labAbort:null,labResult:'',editingId:null,sources:[]};
 const titles={chat:'智能对话',knowledge:'城市知识库',analytics:'数据洞察',lab:'模型实验室',settings:'系统设置'};
 

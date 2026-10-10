@@ -99,3 +99,19 @@ cmd /k "启动智慧城市客服.bat"
 将窗口中 `[ERROR]` 或 `Traceback` 开头的完整报错复制出来，以便继续定位。启动成功后访问 `http://127.0.0.1:8765/api/health` 可验证后端。
 
 **依赖策略**：启动器只会在缺少网页服务依赖时从官方 PyPI 安装 `fastapi`、`uvicorn`，不会擅自重新安装体积较大的 `torch`。如果当前 Python 环境缺少 AI 依赖，页面仍可以使用“仅检索知识库”功能。
+
+
+## 8. 1.1 智能回答专项修复（2026-10-10）
+
+旧版把 `用户：...\n客服：` 拼成普通文本，造成 0.5B 模型不断伪造下一轮对话。
+此版本改为 `tokenizer.apply_chat_template(..., add_generation_prompt=True)`，
+使用原生 system/user/assistant 角色并限制检索噪声；对客服默认参数使用确定性生成，
+并设置 Qwen 的轮次结束标记和重复惩罚。另有流式输出末尾的角色边界保护。
+
+**升级旧项目只需替换：** `app.py`、`model_engine.py`、`knowledge.py`。
+*不要覆盖旧项目的* `data/knowledge.json`、`data/settings.json`、`python_path.txt`，
+它们可能保存了你的修改、设置和 Notebook Python 路径。
+浏览器旧对话仍存在于 localStorage 中，建议点击“开启新对话”来测试修复效果。
+
+当前只完成静态检查与模拟测试，需你在已有的 Python 3.14 + PyTorch 2.14.1 + Transformers 5.19.0
+环境中做一次 Qwen 真实推理验证。

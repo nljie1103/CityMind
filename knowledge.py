@@ -155,7 +155,11 @@ def search(question: str, limit=5):
             for anchor,syns in SYNONYMS.items():
                 forms=[anchor,*syns]
                 if any(x in keyword for x in forms) and any(x in q for x in forms):
-                    if score<76:score=76;how='同义词匹配'
+                    # Prioritize the right topic: "票价" + "怎么收费" should not
+                    # score equally with unrelated "地铁线路" just because of 地铁.
+                    exact_anchor = anchor in keyword and any(s in q for s in syns)
+                    proposed = 89 if exact_anchor else 76
+                    if score < proposed: score=proposed; how='同义词匹配'
             if score==0 and (cat in q or any(x in q for x in _segments(cat) if len(x)>1 and x not in stopwords)):
                 score=38;how='分类匹配'
             if score==0:
@@ -169,7 +173,19 @@ def search(question: str, limit=5):
             if ('旅游' in q and '旅游' in cat) or ('政务' in q and '政务' in cat):
                 score=min(100,score+9)
             matches.append({**item,'score':score,'match_type':how})
-    return sorted(matches,key=lambda e:(-e['score'],-len(e['keyword'])))[:limit]
+        ranked=sorted(matches,key=lambda e:(-e['score'],-len(e['keyword'])))
+    if ranked:
+        peak=ranked[0]['score']
+        # A precise match must not be polluted by loosely related documents.
+        # Multiple exact matches are still preserved for multi-part questions.
+        if peak >= 95:
+            # Explicit multiple intents (e.g. 美食和景点) retain secondary matches.
+            multi_intent=any(x in q for x in ('和','以及','与','同时','还有','并且'))
+            floor=max(85,peak-12) if multi_intent else 95
+            ranked=[item for item in ranked if item['score'] >= floor]
+        elif peak >= 85:
+            ranked=[item for item in ranked if item['score'] >= peak - 9]
+    return ranked[:limit]
 
 
 def _segments(word):

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101a37" />
   <title>CityMind · 南京智慧城市智能服务中心</title>
   <meta name="description" content="基于 Qwen2.5 的南京智慧城市智能服务台，包含智能对话、知识库管理、数据洞察与模型实验室。" />
-  <link rel="stylesheet" href="/static/app.css" />
+  <link rel="stylesheet" href="/static/app.css?v=1.1" />
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -123,5 +123,5 @@
 <div class="mobile-scrim" id="mobileScrim"></div>
 <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 <dialog class="modal" id="knowledgeModal"><form method="dialog" id="knowledgeForm"><div class="modal-top"><div><span class="eyebrow">KNOWLEDGE EDITOR</span><h2 id="modalTitle">新建知识条目</h2></div><button type="button" class="icon-btn" id="closeModal"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="modal-body"><label class="field-label" for="modalCategory">所属领域 <span class="required">*</span></label><input class="text-field" id="modalCategory" required maxlength="64" list="modalCategories" placeholder="例如：交通出行"/><datalist id="modalCategories"></datalist><label class="field-label" for="modalKeyword">知识关键词 <span class="required">*</span></label><input class="text-field" id="modalKeyword" required maxlength="120" placeholder="例如：地铁票价"/><label class="field-label" for="modalContent">知识内容 <span class="required">*</span></label><textarea class="settings-textarea" id="modalContent" rows="7" required maxlength="8000" placeholder="请填写详细知识内容..." ></textarea><p class="field-help">此条目将存储于本地 data/knowledge.json，并可被智能客服检索。</p></div><div class="modal-actions"><button type="button" class="btn btn-white" id="cancelModal">取消</button><button type="submit" class="btn btn-primary"><svg class="ico"><use href="#i-check"/></svg>保存知识</button></div></form></dialog>
-<script src="/static/app.js" defer></script>
+<script src="/static/app.js?v=1.1" defer></script>
 </body></html>

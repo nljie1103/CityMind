@@ -10,7 +10,7 @@
 
 ## 2. 启动方式（Windows）
 
-把整个文件夹解压到本地磁盘，然后**双击 `启动智慧城市客服.bat`**。第一次启动会检查依赖，如缺少则通过默认 PyPI 源安装。启动后浏览器会自动打开：
+把整个文件夹解压到本地磁盘，然后**双击 `Start_CityMind.cmd`（推荐，纯英文文件名）或 `启动智慧城市客服.bat`**。第一次启动会检查依赖，如缺少则通过默认 PyPI 源安装。启动后浏览器会自动打开：
 
 `http://127.0.0.1:8765`
 
@@ -44,7 +44,8 @@ CityMind_Project9/
 ├─ knowledge.py           课程知识库解析与检索
 ├─ run.py                 启动器
 ├─ requirements.txt       依赖项
-├─ 启动智慧城市客服.bat        Windows 一键启动
+├─ Start_CityMind.cmd       Windows 一键启动（推荐，ASCII + CRLF）
+├─ 启动智慧城市客服.bat        Windows 同功能启动入口
 ├─ 启动智慧城市客服.sh         Linux/macOS 启动
 ├─ web/
 │  ├─ index.html          完整页面
@@ -78,7 +79,7 @@ CityMind_Project9/
 
 ## 7. 启动问题诊断（Windows）
 
-**双击 BAT 后窗口立即关闭**：请确保使用这个修复版启动脚本；它在所有退出路径都会显示消息并等待按键。请先完整解压 ZIP，**不要直接从压缩包里面双击 BAT**。在解压目录中运行 `启动智慧城市客服.bat`。
+**双击 BAT 后窗口立即关闭或出现乱码**：旧版使用 UTF-8 中文批处理内容和 Unix LF 换行，部分 Windows CMD 版本会错误解析。现在的 `Start_CityMind.cmd` 和 `启动智慧城市客服.bat` 都使用纯 ASCII 内容、Windows CRLF 换行；退出前暂停。请先完整解压 ZIP，**不要直接从压缩包里面双击 BAT**。在解压目录中运行 `启动智慧城市客服.bat`。
 
 **如果看见 Python 环境找不到，或者网页版能打开但 AI 无法加载**：在之前已经成功运行 Qwen2.5 的 Jupyter Notebook 新建一个 Cell：
 

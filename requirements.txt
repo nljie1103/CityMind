@@ -1,0 +1,4 @@
+fastapi>=0.110,<1
+uvicorn>=0.24,<1
+transformers>=4.45,<6
+torch>=2.2

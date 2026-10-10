@@ -160,3 +160,32 @@ Browser chat history is in localStorage on the same host/port, not in the ZIP.
 Basic Python syntax, JavaScript syntax, FastAPI SSE mode tests, and mock-model streaming tests pass in the development container.
 The real Qwen2.5-0.5B-Instruct inference cannot be run in that container (no model files or Transformers 5.19.0 available); run `Check_Qwen.cmd` in your own installed Python environment to verify it.
 If AI generation fails, inspect `citymind-ai-error.log` and the diagnostic window for the real exception.
+
+
+## v1.5: 修复 Transformers 5.19.0 的 BatchEncoding/Tensor 推理错误
+
+在 v1.4 中，`tokenizer.apply_chat_template(tokenize=True, return_tensors="pt")`
+可能返回 `BatchEncoding`，却被误传给 `torch.ones_like()`，造成：
+
+```
+TypeError: ones_like(): argument 'input' (position 1) must be Tensor, not BatchEncoding
+```
+
+v1.5 把模型输入统一改为以下流程：
+
+1. `apply_chat_template(tokenize=False)` 得到 Qwen 格式的文字 Prompt。
+2. `tokenizer(..., return_tensors='pt', add_special_tokens=False)` 得到 BatchEncoding。
+3. **显式提取** `encoded['input_ids']` 和 `encoded['attention_mask']`，确认二者是 Tensor，再移动到推理设备。
+4. 将 Tensor 传给 `model.generate()`，不再对 BatchEncoding 使用 `torch.ones_like()`。
+
+其他修正：关闭知识增强时，不再错误地将“知识库没有检索到资料”发给模型；前端显示实际错误类型而不是笼统要求检查 Python 环境。v1.4 的聊天模板、防止模型续写其他用户轮次、流式异常记录、Windows 环境定位逻辑都予以保留。
+
+**安全更新方式：** 停止旧版服务，升级源代码后继续使用原先的 `data/settings.json`、`data/knowledge.json` 和 `python_path.txt`（若存在）。原始知识库 `data/智慧城市知识库.txt` 不需要改。浏览器聊天记录仍保存在 localStorage，建议新建对话验证修复。
+
+**运行离线回归测试：**
+
+```powershell
+& 'C:\Users\jack\Desktop\niit\深度学习\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+```
+
+这些测试使用真实 PyTorch Tensor，但模拟模型/Tokenizer，不需要重新下载 Qwen 权重。若需**真实模型自检**，双击 `Check_Qwen.cmd`，将会实际执行模型推理。此版本尚未在你的 Windows 环境中验证真实 Qwen2.5-0.5B-Instruct 推理，不应把模拟测试当成实机通过。

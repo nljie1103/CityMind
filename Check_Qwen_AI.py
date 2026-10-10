@@ -5,7 +5,7 @@ import traceback
 from pathlib import Path
 
 print('=' * 64)
-print('CITYMIND QWEN AI DIAGNOSTIC v1.4')
+print('CITYMIND QWEN AI DIAGNOSTIC v1.5')
 print('Python:', sys.executable)
 print('Version:', sys.version)
 print('Working dir:', Path.cwd())

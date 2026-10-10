@@ -1,0 +1,19 @@
+CityMind v1.5 - 2026-10-10
+
+本次解决：TypeError: ones_like(): argument 'input' (position 1) must be Tensor, not BatchEncoding
+
+根因：model_engine.py 曾把 apply_chat_template 返回的 BatchEncoding 当成 Tensor。
+修复：先生成聊天模板字符串，再 tokenizer(..., return_tensors='pt')，从 BatchEncoding 显式提取 input_ids 和 attention_mask 两个 Tensor。
+
+并修正：
+- 纯 AI 模式不再错误提示知识库无结果
+- 网页错误提示不再泛称检查 Python 环境
+- 前端资源版本号改为 1.5，避免加载旧 JS
+
+已完成：7 项离线回归测试、三模式模拟接口检查、真实 PyTorch Tensor 检查。
+尚未完成：用户 Windows 上真实 Qwen 权重推理验证。
+
+更新：停止旧服务 Ctrl+C，完整解压新版到新目录，或将补丁保持子目录结构覆盖原目录，重新启动。
+若之前自行添加知识条目，保留 data/knowledge.json、data/settings.json 和 python_path.txt，不要被覆盖。
+
+真实模型自检：双击 Check_Qwen.cmd。

@@ -130,10 +130,32 @@ class QwenEngine:
         event = stop_event or threading.Event()
 
         with self.generation_lock:
-            input_ids = self.tokenizer.apply_chat_template(
-                messages, tokenize=True, add_generation_prompt=True, return_tensors='pt'
-            ).to(self.device)
-            attention_mask = self.torch.ones_like(input_ids)
+            # Transformers versions differ in the object returned by
+            # apply_chat_template(..., tokenize=True, return_tensors='pt').
+            # v5.x can return a BatchEncoding instead of a Tensor. Decode the
+            # chat template to a string first, then extract tensors explicitly
+            # from the BatchEncoding returned by the tokenizer.
+            chat_prompt = self.tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            )
+            if not isinstance(chat_prompt, str):
+                raise TypeError('Qwen chat template must return text when tokenize=False.')
+            encoded = self.tokenizer(
+                chat_prompt, return_tensors='pt', add_special_tokens=False
+            )
+            try:
+                input_ids = encoded['input_ids']
+                attention_mask = encoded.get('attention_mask')
+            except (KeyError, TypeError, AttributeError) as exc:
+                raise TypeError('Tokenizer output must include input_ids tensor.') from exc
+            if not isinstance(input_ids, self.torch.Tensor):
+                raise TypeError('Tokenizer input_ids must be a PyTorch Tensor, not BatchEncoding.')
+            if attention_mask is None:
+                attention_mask = self.torch.ones_like(input_ids)
+            if not isinstance(attention_mask, self.torch.Tensor):
+                raise TypeError('Tokenizer attention_mask must be a PyTorch Tensor.')
+            input_ids = input_ids.to(self.device)
+            attention_mask = attention_mask.to(self.device)
             streamer = TextIteratorStreamer(
                 self.tokenizer, skip_prompt=True, skip_special_tokens=True,
                 clean_up_tokenization_spaces=False, timeout=300

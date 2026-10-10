@@ -14,7 +14,7 @@ from starlette.staticfiles import StaticFiles
 from knowledge import get_all, categories, search, create, update, delete, restore, import_text, export_text, BASE
 from model_engine import ENGINE, DEFAULT_MODEL
 
-app=FastAPI(title='CityMind · 项目9',version='1.4.0',docs_url='/api/docs',redoc_url=None)
+app=FastAPI(title='CityMind · 项目9',version='1.5.0',docs_url='/api/docs',redoc_url=None)
 WEB=BASE/'web'
 SETTINGS=BASE/'data'/'settings.json'
 DEFAULT_SETTINGS={
@@ -47,7 +47,7 @@ class ChatRequest(BaseModel):
 
 @app.get('/api/health')
 def health():
-    return {'ok':True,'version':'1.4.0','model':ENGINE.status(),
+    return {'ok':True,'version':'1.5.0','model':ENGINE.status(),
             'knowledge_count':len(get_all()),'category_count':len(categories())}
 
 @app.get('/api/knowledge')
@@ -157,9 +157,12 @@ def build_messages(message, matches, history, settings):
         question = ('请参考以下课程知识库资料回答当前问题。只使用与当前问题直接相关的事实，'
                     '不要顺带回答其他知识条目；如涉及时效信息，提醒核对官方渠道。\n'
                     f'【参考资料】\n{knowledge}\n【当前问题】\n{message}')
-    else:
+    elif settings.get('use_knowledge', True):
         question = ('当前知识库没有检索到直接相关资料。若无法可靠确定答案，请坦诚说明，'
                     '并建议查询官方渠道。\n【当前问题】\n'+message)
+    else:
+        # Pure AI mode: do not incorrectly tell the model that retrieval failed.
+        question = message
     messages.append({'role':'user','content':question})
     return messages
 

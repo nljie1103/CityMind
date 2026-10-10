@@ -13,7 +13,7 @@ try {
         Write-Host '[WARN] Could not create startup log; console output is still available.'
     }
     Write-Host '========================================================'
-    Write-Host '        CITYMIND PROJECT 9 - LAUNCHER v1.4'
+    Write-Host '        CITYMIND PROJECT 9 - LAUNCHER v1.5'
     Write-Host '========================================================'
     Write-Host 'Web UI: http://127.0.0.1:8765'
     Write-Host ('Project: ' + $root)

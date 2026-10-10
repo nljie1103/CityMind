@@ -4,6 +4,7 @@ import json
 import os
 import time
 import threading
+import traceback
 from pathlib import Path
 from urllib.parse import quote
 from fastapi import FastAPI, HTTPException, Body, Request, UploadFile, File
@@ -13,7 +14,7 @@ from starlette.staticfiles import StaticFiles
 from knowledge import get_all, categories, search, create, update, delete, restore, import_text, export_text, BASE
 from model_engine import ENGINE, DEFAULT_MODEL
 
-app=FastAPI(title='CityMind · 项目9',version='1.1.0',docs_url='/api/docs',redoc_url=None)
+app=FastAPI(title='CityMind · 项目9',version='1.4.0',docs_url='/api/docs',redoc_url=None)
 WEB=BASE/'web'
 SETTINGS=BASE/'data'/'settings.json'
 DEFAULT_SETTINGS={
@@ -46,7 +47,7 @@ class ChatRequest(BaseModel):
 
 @app.get('/api/health')
 def health():
-    return {'ok':True,'version':'1.1.0','model':ENGINE.status(),
+    return {'ok':True,'version':'1.4.0','model':ENGINE.status(),
             'knowledge_count':len(get_all()),'category_count':len(categories())}
 
 @app.get('/api/knowledge')
@@ -189,6 +190,13 @@ def chat_stream(request:ChatRequest):
             yield sse('done',{'mode':'ai','elapsed':round(time.perf_counter()-start,2),'characters':count,
                               'tokens':None, 'device':ENGINE.device})
         except Exception as exc:
+            try:
+                error_file = BASE / 'citymind-ai-error.log'
+                with error_file.open('a', encoding='utf-8') as f:
+                    f.write('\n=== ' + time.strftime('%Y-%m-%d %H:%M:%S') + ' ===\n')
+                    f.write(traceback.format_exc() + '\n')
+            except OSError:
+                pass
             yield sse('error',{'message':f'{type(exc).__name__}: {exc}'})
     return StreamingResponse(result(),media_type='text/event-stream',headers={'Cache-Control':'no-cache','X-Accel-Buffering':'no'})
 

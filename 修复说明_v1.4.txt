@@ -1,0 +1,14 @@
+CityMind v1.4 回答修复版
+
+1. 关闭旧版服务器（Ctrl+C）。
+2. 解压到新的文件夹后运行 Start_CityMind.cmd。
+3. 确认选择了 C:\Users\jack\Desktop\niit\深度学习\.venv\Scripts\python.exe。
+4. 打开网页，点击加载模型，创建新对话。
+5. 如仍不能回答，双击 Check_Qwen.cmd，它会在正确 Python 环境进行真实模型推理并保留出错信息。
+6. 程序 AI 出错时会把详细堆栈写到 citymind-ai-error.log。
+
+AI + 知识增强：检索 + Qwen 组织答案。
+AI + 关闭知识增强：Qwen 独立回答。
+仅检索：直接展示知识库原文，不需要 Qwen。
+
+注意：真实 Qwen 在你的 Windows 环境中仍需要验证，开发环境仅完成模拟推理与 API 测试。

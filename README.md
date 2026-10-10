@@ -75,3 +75,26 @@ CityMind_Project9/
 **如何不联网加载模型**：在系统设置里填写已下载的模型文件夹路径，如 `D:/AI/models/Qwen2.5-0.5B-Instruct`，确保目录中有完整模型配置、权重与分词器文件。
 
 **为何回答可能不准**：这是基于课程内容的示范项目，关键词检索无法覆盖所有口语表达；可通过知识管理扩充资料，也可在模型实验室观察参数影响。
+
+## 7. 启动问题诊断（Windows）
+
+**双击 BAT 后窗口立即关闭**：请确保使用这个修复版启动脚本；它在所有退出路径都会显示消息并等待按键。请先完整解压 ZIP，**不要直接从压缩包里面双击 BAT**。在解压目录中运行 `启动智慧城市客服.bat`。
+
+**如果看见 Python 环境找不到，或者网页版能打开但 AI 无法加载**：在之前已经成功运行 Qwen2.5 的 Jupyter Notebook 新建一个 Cell：
+
+```python
+import sys
+print(sys.executable)
+```
+
+把输出的完整 `python.exe` 路径，单独写到 CityMind 文件夹里的 `python_path.txt` 第一行（例如 `C:\\Users\\jack\\anaconda3\\envs\\myenv\\python.exe`；仅为示意，以你的实际输出为准）。再双击 BAT；它会优先使用这个环境，这样能复用原来的 `torch` / `transformers` 安装。文件仅保留一行路径，不要粘贴 Python 代码或引号。
+
+**如果仍然无法启动**：在解压目录空白处按住 Shift 并右键，选择“在终端中打开”，执行：
+
+```powershell
+cmd /k "启动智慧城市客服.bat"
+```
+
+将窗口中 `[ERROR]` 或 `Traceback` 开头的完整报错复制出来，以便继续定位。启动成功后访问 `http://127.0.0.1:8765/api/health` 可验证后端。
+
+**依赖策略**：启动器只会在缺少网页服务依赖时从官方 PyPI 安装 `fastapi`、`uvicorn`，不会擅自重新安装体积较大的 `torch`。如果当前 Python 环境缺少 AI 依赖，页面仍可以使用“仅检索知识库”功能。

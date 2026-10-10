@@ -125,3 +125,38 @@ Run `Start_CityMind.cmd` from the extracted project root. It automatically prefe
 ## v1.3 fix
 
 This version fixes Windows PowerShell 5.1 losing nested quotes in Python `-c` checks. The launcher selects the existing `\Desktop\niit\深度学习\.venv\Scripts\python.exe` if it can import torch and transformers. To update an existing v1.2 project, overwrite `Start_CityMind.ps1` only; no model reinstall is required.
+
+
+## v1.4: AI reply and streaming fix (2026-10-10)
+
+This release fixes the inference path, not just the launcher:
+
+- Do not set `GenerationConfig.max_length = None`; pass `max_new_tokens` to `generate()` directly.
+- Use Qwen's native role-aware `apply_chat_template` and stop at `im_end` / EOS.
+- Strip the initial model-generated `助手：` or `客服：` prefix rather than dropping the entire response.
+- Block accidental following `用户：` turns.
+- Propagate generation failures as visible SSE errors and save Python tracebacks to `citymind-ai-error.log`.
+- If generation completes without user-visible text, return a diagnostic error rather than pretending success.
+- Added a *real model inference* diagnostic: `Check_Qwen.cmd` (includes `Check_Qwen.ps1` and `Check_Qwen_AI.py`). Run it if AI does not answer. It targets the previously working `Desktop\niit\深度学习\.venv` Python environment without changing packages.
+
+### Three chat modes
+
+- **AI + knowledge enabled**: retrieve knowledge and give it to Qwen as factual reference. Requires successful AI inference.
+- **AI + knowledge disabled**: Qwen response without retrieval. Requires successful AI inference.
+- **Knowledge-only**: keyword/synonym retrieval and direct display; it does not invoke the model and cannot write AI-generated answers.
+
+### Update without losing data
+
+Stop the old server first (`Ctrl+C`). When replacing a project directory preserve:
+
+- `data/settings.json` (if present)
+- `data/knowledge.json` (if present, includes manual knowledge edits)
+- `python_path.txt` (if present)
+
+Browser chat history is in localStorage on the same host/port, not in the ZIP.
+
+### Diagnostics and validation limits
+
+Basic Python syntax, JavaScript syntax, FastAPI SSE mode tests, and mock-model streaming tests pass in the development container.
+The real Qwen2.5-0.5B-Instruct inference cannot be run in that container (no model files or Transformers 5.19.0 available); run `Check_Qwen.cmd` in your own installed Python environment to verify it.
+If AI generation fails, inspect `citymind-ai-error.log` and the diagnostic window for the real exception.

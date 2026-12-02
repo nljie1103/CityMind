@@ -44,11 +44,6 @@ python run.py
 
 ## 📋 历史归档范围
 
-尚未找回的交付文件：
-- CityMind_项目9_智慧城市智能客服_完整项目.zip
-- CityMind_项目9_智慧城市智能客服_启动修复版.zip
-- CityMind_项目9_Windows启动兼容修复版.zip
-- CityMind_智慧城市智能客服_回答修复完整包_v1.1.zip
-- CityMind_v1.2_Windows完整修复版.zip
-- CityMind_v1.3_Windows完整修复版.zip
-- CityMind_v1.4_回答与Windows启动完整修复版.zip
+已归档 8 个源码版本，已恢复 12/12 条已识别历史附件记录。 完整原包在私人备份中，GitHub 仅发布源码与不含外部课程数据的补丁。 已识别的上述历史交付记录无缺件。
+
+历史 Tag 对应原交付时间；补发的历史提交保留原有 Git 历史，不改写已发布版本。归档校验不等同于新的运行测试。
